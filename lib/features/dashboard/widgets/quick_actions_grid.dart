@@ -16,6 +16,30 @@ class QuickActionsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = [
       _ActionData(
+        Localization.translate('dash_action_diagnostics', lang),
+        Icons.assignment_outlined,
+        AppColors.amber,
+        '/home/diagnostics',
+      ),
+      _ActionData(
+        Localization.translate('dash_action_gaps', lang),
+        Icons.warning_amber_outlined,
+        AppColors.coral,
+        '/home/gaps',
+      ),
+      _ActionData(
+        Localization.translate('dash_action_confirmation', lang),
+        Icons.fact_check_outlined,
+        AppColors.leaf,
+        '/home/confirmation',
+      ),
+      _ActionData(
+        Localization.translate('dash_action_remediation', lang),
+        Icons.auto_stories,
+        AppColors.slateMid,
+        '/home/remediation',
+      ),
+      _ActionData(
         Localization.translate('dash_action_ask', lang),
         Icons.mic,
         AppColors.amber,

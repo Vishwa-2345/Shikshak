@@ -13,6 +13,11 @@ import 'package:shikshak_setu/features/onboarding/screens/welcome_screen.dart';
 import 'package:shikshak_setu/features/peer_cluster/screens/cluster_screen.dart';
 import 'package:shikshak_setu/features/progress/screens/progress_screen.dart';
 import 'package:shikshak_setu/features/settings/screens/settings_screen.dart';
+import 'package:shikshak_setu/features/diagnostics/screens/diagnostics_screen.dart';
+import 'package:shikshak_setu/features/quiz/screens/quiz_screen.dart';
+import 'package:shikshak_setu/features/gaps/screens/gaps_screen.dart';
+import 'package:shikshak_setu/features/confirmation/screens/confirmation_screen.dart';
+import 'package:shikshak_setu/features/remediation/screens/remediation_screen.dart';
 import 'package:shikshak_setu/shared/layout/app_scaffold.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -46,6 +51,22 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (_, _) => const DashboardScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'diagnostics',
+                    builder: (_, _) => const DiagnosticsScreen(),
+                  ),
+                  GoRoute(path: 'quiz', builder: (_, _) => const QuizScreen()),
+                  GoRoute(path: 'gaps', builder: (_, _) => const GapsScreen()),
+                  GoRoute(
+                    path: 'confirmation',
+                    builder: (_, _) => const ConfirmationScreen(),
+                  ),
+                  GoRoute(
+                    path: 'remediation',
+                    builder: (_, _) => const RemediationScreen(),
+                  ),
+                ],
               ),
             ],
           ),
