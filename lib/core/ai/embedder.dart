@@ -72,8 +72,14 @@ class Embedder {
 
   List<double> _hashVector(int seed) {
     final localRand = Random(seed);
-    final vec = List.generate(dimension, (_) => localRand.nextGaussian());
+    final vec = List.generate(dimension, (_) => _gaussianSample(localRand));
     final norm = sqrt(vec.fold(0.0, (sum, v) => sum + v * v));
-    return vec.map((v) => v / norm).toList();
+    return norm > 0 ? vec.map((v) => v / norm).toList() : vec;
+  }
+
+  double _gaussianSample(Random rng) {
+    final u1 = rng.nextDouble();
+    final u2 = rng.nextDouble();
+    return sqrt(-2 * log(u1 + 1e-10)) * cos(2 * pi * u2);
   }
 }
