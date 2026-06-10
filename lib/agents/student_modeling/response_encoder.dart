@@ -21,8 +21,6 @@ class ResponseEncoder {
   const ResponseEncoder({this.embeddingDim = 64});
 
   List<double> encode(StudentResponse response, {int? seed}) {
-    final localSeed = seed ?? response.questionId.hashCode;
-    final rng = Random(localSeed);
     final vec = List.filled(embeddingDim, 0.0);
 
     final responseVec = _hashVector(

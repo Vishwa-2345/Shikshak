@@ -53,6 +53,7 @@ class MasteryPredictor {
     final prereqStates = competency.prerequisites
         .map((id) => masteryStates[id])
         .where((s) => s != null && s.questionCount > 0)
+        .cast<MasteryState>()
         .toList();
 
     if (prereqStates.isEmpty) {

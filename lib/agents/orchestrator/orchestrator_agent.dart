@@ -2,14 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shikshak_setu/data/models/competency.dart';
 import 'package:shikshak_setu/data/models/assessment_question.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
-import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/data/models/teacher_action.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
+import 'package:shikshak_setu/core/knowledge/competency_graph_provider.dart';
 import 'package:shikshak_setu/core/ai/ai_runtime.dart';
 import 'package:shikshak_setu/core/ai/intent_classifier.dart';
 import 'package:shikshak_setu/agents/assessment/assessment_agent.dart';
 import 'package:shikshak_setu/agents/student_modeling/student_modeling_agent.dart';
-import 'package:shikshak_setu/agents/student_modeling/profile_store.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/teacher_copilot_agent.dart';
 import 'package:shikshak_setu/agents/orchestrator/intent_parser.dart';
 import 'package:shikshak_setu/agents/orchestrator/workflow_planner.dart';
@@ -140,7 +139,6 @@ class OrchestratorAgent {
     stateManager.advanceWorkflow(teacherId);
 
     final competencyId = action.parameters['competencyId'] as String?;
-    final studentId = action.parameters['studentId'] as String?;
 
     if (assessmentAgent == null) {
       return _missingAgentResult('assessment', language);
@@ -410,9 +408,7 @@ class OrchestratorAgent {
       return _missingAgentResult('teacher_copilot', language);
     }
 
-    final students = studentModelingAgent != null
-        ? studentModelingAgent!.profileStore
-        : null;
+    final students = studentModelingAgent?.profileStore;
 
     final className = action.parameters['className'] as String? ?? 'Class';
 
@@ -543,5 +539,16 @@ class OrchestratorAgent {
 }
 
 final orchestratorAgentProvider = Provider<OrchestratorAgent>((ref) {
-  throw UnimplementedError('OrchestratorAgent must be initialized');
+  final graph =
+      ref.watch(competencyGraphProvider).valueOrNull ?? CompetencyGraph();
+  return OrchestratorAgent(
+    intentParser: IntentParser(classifier: IntentClassifier()),
+    workflowPlanner: WorkflowPlanner(),
+    stateManager: StateManager(),
+    assessmentAgent: ref.watch(assessmentAgentProvider),
+    studentModelingAgent: ref.watch(studentModelingAgentProvider),
+    teacherCopilotAgent: ref.watch(teacherCopilotAgentProvider),
+    aiRuntime: ref.watch(aiRuntimeProvider),
+    graph: graph,
+  );
 });

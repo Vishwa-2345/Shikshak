@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shikshak_setu/data/models/student_profile.dart';
-import 'package:shikshak_setu/data/models/competency.dart';
+import 'package:shikshak_setu/agents/student_modeling/student_modeling_agent.dart';
 
 class GapDisplayItem {
   final String studentId;
@@ -87,9 +86,35 @@ class GapsState {
 }
 
 class GapsNotifier extends StateNotifier<GapsState> {
-  GapsNotifier() : super(const GapsState());
+  final Ref _ref;
+
+  GapsNotifier(this._ref) : super(const GapsState());
 
   void loadGaps(List<GapDisplayItem> gaps) {
+    state = state.copyWith(allGaps: gaps);
+  }
+
+  void loadFromAgent(String studentId) {
+    final agent = _ref.read(studentModelingAgentProvider);
+    final profile = agent.profileStore.getStudent(studentId);
+    if (profile == null) return;
+
+    final masteryStates = agent.profileStore.getMasteryStates(studentId);
+    final gaps = <GapDisplayItem>[];
+    for (final ms in masteryStates) {
+      if (ms.masteryProb < 0.7) {
+        gaps.add(
+          GapDisplayItem(
+            studentId: studentId,
+            studentName: profile.name,
+            competencyId: ms.competencyId,
+            competencyName: ms.competencyId,
+            severity: 1.0 - ms.masteryProb,
+            masteryProb: ms.masteryProb,
+          ),
+        );
+      }
+    }
     state = state.copyWith(allGaps: gaps);
   }
 
@@ -115,5 +140,5 @@ class GapsNotifier extends StateNotifier<GapsState> {
 }
 
 final gapsProvider = StateNotifierProvider<GapsNotifier, GapsState>(
-  (ref) => GapsNotifier(),
+  (ref) => GapsNotifier(ref),
 );

@@ -1,3 +1,5 @@
+import 'package:shikshak_setu/core/ai/tflite_service.dart';
+
 enum ModelType {
   intentClassifier,
   keywordSpotter,
@@ -55,6 +57,12 @@ class ModelManager {
   final int maxMemoryBytes;
 
   ModelManager({this.maxMemoryBytes = 40 * 1024 * 1024});
+
+  T? get<T>(ModelType type) {
+    final model = _loadedModels[type];
+    if (model is T) return model;
+    return null;
+  }
 
   int get totalLoadedSize => _models.values
       .where((m) => m.status == ModelStatus.loaded)
@@ -137,12 +145,6 @@ class ModelManager {
     return true;
   }
 
-  T? get<T>(ModelType type) {
-    final model = _loadedModels[type];
-    if (model is T) return model;
-    return null;
-  }
-
   ModelStatus status(ModelType type) =>
       _models[type]?.status ?? ModelStatus.unloaded;
 
@@ -167,6 +169,9 @@ class ModelManager {
   }
 
   Future<Object> _loadFromDisk(ModelInfo info) async {
+    final service = TfliteService();
+    final loaded = await service.loadModel(info.type, info.assetPath);
+    if (loaded) return service;
     await Future.delayed(const Duration(milliseconds: 50));
     return Object();
   }

@@ -5,7 +5,6 @@ import 'package:shikshak_setu/core/ai/keyword_spotter.dart';
 import 'package:shikshak_setu/core/ai/bubble_ocr.dart';
 import 'package:shikshak_setu/core/ai/embedder.dart';
 import 'package:shikshak_setu/core/ai/teacher_llm.dart';
-import 'package:shikshak_setu/data/models/teacher_action.dart';
 import 'package:shikshak_setu/core/knowledge/vector_store.dart';
 
 class AiRuntime {

@@ -1,5 +1,4 @@
 import 'package:shikshak_setu/data/models/student_profile.dart';
-import 'package:shikshak_setu/data/models/competency.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
 
@@ -126,8 +125,9 @@ class GapSummarizer {
       final sid = entry.key;
       final student = entry.value;
       final gaps = allGaps[sid] ?? [];
-      final masteryMap = {
-        for (final s in (allMastery[sid] ?? [])) s.competencyId: s,
+      final masteryList = allMastery[sid] ?? [];
+      final Map<String, MasteryState> masteryMap = {
+        for (final s in masteryList) s.competencyId: s,
       };
 
       if (gaps.isNotEmpty) {

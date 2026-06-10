@@ -3,6 +3,7 @@ import 'package:shikshak_setu/data/models/competency.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
 import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
+import 'package:shikshak_setu/core/knowledge/competency_graph_provider.dart';
 import 'package:shikshak_setu/agents/student_modeling/response_encoder.dart';
 import 'package:shikshak_setu/agents/student_modeling/mastery_predictor.dart';
 import 'package:shikshak_setu/agents/student_modeling/cluster_engine.dart';
@@ -181,5 +182,14 @@ class StudentModelingAgent {
 }
 
 final studentModelingAgentProvider = Provider<StudentModelingAgent>((ref) {
-  throw UnimplementedError('StudentModelingAgent must be initialized');
+  final graph =
+      ref.watch(competencyGraphProvider).valueOrNull ?? CompetencyGraph();
+  final responseEncoder = ResponseEncoder();
+  return StudentModelingAgent(
+    responseEncoder: responseEncoder,
+    masteryPredictor: MasteryPredictor(graph),
+    clusterEngine: ClusterEngine(encoder: responseEncoder),
+    profileStore: ProfileStore(),
+    graph: graph,
+  );
 });

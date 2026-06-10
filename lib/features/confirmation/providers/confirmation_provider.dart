@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shikshak_setu/agents/student_modeling/student_modeling_agent.dart';
 
 class ConfirmationItemState {
   final String id;
@@ -45,10 +46,35 @@ class ConfirmationQueueState {
 }
 
 class ConfirmationNotifier extends StateNotifier<ConfirmationQueueState> {
-  ConfirmationNotifier() : super(const ConfirmationQueueState());
+  final Ref _ref;
+
+  ConfirmationNotifier(this._ref) : super(const ConfirmationQueueState());
 
   void addItems(List<ConfirmationItemState> newItems) {
     state = state.copyWith(items: [...state.items, ...newItems]);
+  }
+
+  void loadFromAgent(String studentId) {
+    final agent = _ref.read(studentModelingAgentProvider);
+    final gaps = agent.profileStore.getUnconfirmedGaps(studentId);
+    final student = agent.profileStore.getStudent(studentId);
+    if (gaps.isEmpty) return;
+
+    final items = gaps
+        .map(
+          (g) => ConfirmationItemState(
+            id: '${studentId}_${g.competencyId}',
+            studentId: studentId,
+            studentName: student?.name ?? studentId,
+            competencyId: g.competencyId,
+            competencyName: g.competencyId,
+            severity: g.severity,
+            aiConfidence: g.teacherConfidence,
+            detectedAt: g.detectedAt,
+          ),
+        )
+        .toList();
+    state = state.copyWith(items: [...state.items, ...items]);
   }
 
   void confirmItem(String id) {
@@ -86,5 +112,5 @@ class ConfirmationNotifier extends StateNotifier<ConfirmationQueueState> {
 
 final confirmationProvider =
     StateNotifierProvider<ConfirmationNotifier, ConfirmationQueueState>(
-      (ref) => ConfirmationNotifier(),
+      (ref) => ConfirmationNotifier(ref),
     );

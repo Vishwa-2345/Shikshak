@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shikshak_setu/data/models/competency.dart';
-import 'package:shikshak_setu/data/models/assessment_question.dart';
 import 'package:shikshak_setu/data/models/student_profile.dart';
-import 'package:shikshak_setu/data/mock/mock_data.dart';
+import 'package:shikshak_setu/core/knowledge/competency_graph_provider.dart';
 
 class DiagnosticsState {
   final String? selectedCompetencyId;
@@ -46,7 +45,9 @@ class DiagnosticsState {
 }
 
 class DiagnosticsNotifier extends StateNotifier<DiagnosticsState> {
-  DiagnosticsNotifier() : super(const DiagnosticsState());
+  final Ref _ref;
+
+  DiagnosticsNotifier(this._ref) : super(const DiagnosticsState());
 
   void selectCompetency(String id) {
     state = state.copyWith(selectedCompetencyId: id, isPlanning: true);
@@ -65,7 +66,22 @@ class DiagnosticsNotifier extends StateNotifier<DiagnosticsState> {
   }
 
   void startPlanning() {
-    state = state.copyWith(isPlanning: true);
+    final graph = _ref.read(competencyGraphProvider).valueOrNull;
+    if (graph != null) {
+      final competencies =
+          state.selectedSubject != null && state.selectedGrade != null
+          ? graph.getBySubjectAndGrade(
+              state.selectedSubject!,
+              state.selectedGrade!,
+            )
+          : graph.all;
+      state = state.copyWith(
+        isPlanning: true,
+        availableCompetencies: competencies,
+      );
+    } else {
+      state = state.copyWith(isPlanning: true);
+    }
   }
 
   void reset() {
@@ -75,5 +91,5 @@ class DiagnosticsNotifier extends StateNotifier<DiagnosticsState> {
 
 final diagnosticsProvider =
     StateNotifierProvider<DiagnosticsNotifier, DiagnosticsState>(
-      (ref) => DiagnosticsNotifier(),
+      (ref) => DiagnosticsNotifier(ref),
     );

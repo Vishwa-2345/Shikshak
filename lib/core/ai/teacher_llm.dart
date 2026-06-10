@@ -86,11 +86,11 @@ class TeacherLlm {
     final gapList = gapCompetencyNames.take(3).join(', ');
 
     if (language == 'mr') {
-      return '$studentName: ${pct}% निपुणता. $gapsFound अंतर आढळले. '
+      return '$studentName: $pct% निपुणता. $gapsFound अंतर आढळले. '
           'मुख्य अंतर: $gapList. '
           'शिक्षकांनी पुष्टी करावी आणि उपचारात्मक उपक्रम सुरू करावेत.';
     }
-    return '$studentName: ${pct}% mastery. $gapsFound gaps detected. '
+    return '$studentName: $pct% mastery. $gapsFound gaps detected. '
         'Key gaps: $gapList. '
         'Teacher confirmation needed before remediation.';
   }

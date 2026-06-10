@@ -1,5 +1,4 @@
 import 'package:shikshak_setu/data/models/competency.dart';
-import 'package:shikshak_setu/data/models/assessment_question.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
 

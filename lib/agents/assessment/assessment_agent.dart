@@ -4,6 +4,7 @@ import 'package:shikshak_setu/data/models/assessment_question.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
 import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
+import 'package:shikshak_setu/core/knowledge/competency_graph_provider.dart';
 import 'package:shikshak_setu/core/knowledge/vector_store.dart';
 import 'package:shikshak_setu/agents/assessment/path_planner.dart';
 import 'package:shikshak_setu/agents/assessment/question_generator.dart';
@@ -167,13 +168,22 @@ class AssessmentAgent {
   String _generateSummary(MasteryState state, List<LearningGap> gaps) {
     final masteryPct = (state.masteryProb * 100).toStringAsFixed(0);
     if (gaps.isEmpty) {
-      return 'विद्यार्थ्याने हे कौशल्य पारंगत केले आहे. (${masteryPct}% निपुणता)';
+      return 'विद्यार्थ्याने हे कौशल्य पारंगत केले आहे. ($masteryPct% निपुणता)';
     }
     final gapNames = gaps.take(3).map((g) => g.competencyId).join(', ');
-    return '${gaps.length} अंतर आढळले. ${masteryPct}% निपुणता. मुख्य अंतर: $gapNames';
+    return '${gaps.length} अंतर आढळले. $masteryPct% निपुणता. मुख्य अंतर: $gapNames';
   }
 }
 
 final assessmentAgentProvider = Provider<AssessmentAgent>((ref) {
-  throw UnimplementedError('AssessmentAgent must be initialized with a graph');
+  final graph =
+      ref.watch(competencyGraphProvider).valueOrNull ?? CompetencyGraph();
+  return AssessmentAgent(
+    pathPlanner: PathPlanner(graph),
+    questionGenerator: QuestionGenerator(),
+    grader: Grader(),
+    masteryEvaluator: MasteryEvaluator(),
+    graph: graph,
+    vectorStore: VectorStore(),
+  );
 });

@@ -189,12 +189,17 @@ class QuizScreen extends ConsumerWidget {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: GestureDetector(
                                 onTap: () {
+                                  final optIndex = question.options.indexOf(
+                                    opt,
+                                  );
                                   ref
                                       .read(quizProvider.notifier)
                                       .submitAnswer(
                                         question.id,
                                         opt,
-                                        correct: opt == question.correctAnswer,
+                                        selectedOptionIndex: optIndex >= 0
+                                            ? optIndex
+                                            : null,
                                       );
                                   if (state.hasNext) {
                                     ref

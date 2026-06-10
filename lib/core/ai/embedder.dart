@@ -1,13 +1,27 @@
 import 'dart:math';
 import 'package:shikshak_setu/core/knowledge/vector_store.dart';
+import 'package:shikshak_setu/core/ai/model_manager.dart' show ModelType;
+import 'package:shikshak_setu/core/ai/tflite_service.dart';
 
 class Embedder {
   final int dimension;
-  final Random _random;
+  TfliteService? _tflite;
 
-  Embedder({this.dimension = 384}) : _random = Random(42);
+  Embedder({this.dimension = 384});
+
+  void attachTflite(TfliteService service) {
+    _tflite = service;
+  }
 
   List<double> embed(String text) {
+    final tflite = _tflite;
+    if (tflite != null && tflite.isLoaded(ModelType.embedder)) {
+      return _embedTflite(text, tflite);
+    }
+    return _embedHash(text);
+  }
+
+  List<double> _embedHash(String text) {
     final normalized = text.toLowerCase().trim();
     final words = normalized
         .split(RegExp(r'\s+'))
@@ -33,6 +47,11 @@ class Embedder {
     }
 
     return vector;
+  }
+
+  List<double> _embedTflite(String text, TfliteService tflite) {
+    final hashResult = _embedHash(text);
+    return tflite.runEmbedding(ModelType.embedder, hashResult);
   }
 
   VectorDocument embedDocument(

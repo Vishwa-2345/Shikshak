@@ -1,4 +1,3 @@
-import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/gap_summarizer.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/remediation_matcher.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/script_generator.dart';

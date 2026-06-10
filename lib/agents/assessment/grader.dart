@@ -94,7 +94,7 @@ class Grader {
         return gradeKeywordSpotter(
           question,
           response.spokenAnswer ?? '',
-          expectedKeywords: expectedKeywords ?? question.keywords,
+          expectedKeywords: expectedKeywords ?? [],
         );
 
       case QuestionType.bubbleSheet:

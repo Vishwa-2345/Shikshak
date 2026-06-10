@@ -4,6 +4,7 @@ import 'package:shikshak_setu/data/models/adaptive_session.dart';
 import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/data/models/teacher_action.dart';
 import 'package:shikshak_setu/core/knowledge/competency_graph.dart';
+import 'package:shikshak_setu/core/knowledge/competency_graph_provider.dart';
 import 'package:shikshak_setu/core/ai/teacher_llm.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/gap_summarizer.dart';
 import 'package:shikshak_setu/agents/teacher_copilot/remediation_matcher.dart';
@@ -334,7 +335,18 @@ class TeacherCopilotAgent {
 }
 
 final teacherCopilotAgentProvider = Provider<TeacherCopilotAgent>((ref) {
-  throw UnimplementedError(
-    'TeacherCopilotAgent must be initialized with a graph',
+  final graph =
+      ref.watch(competencyGraphProvider).valueOrNull ?? CompetencyGraph();
+  final teacherLlm = TeacherLlm();
+  return TeacherCopilotAgent(
+    gapSummarizer: GapSummarizer(graph: graph),
+    remediationMatcher: RemediationMatcher(
+      graph: graph,
+      teacherLlm: teacherLlm,
+    ),
+    scriptGenerator: ScriptGenerator(teacherLlm: teacherLlm, graph: graph),
+    voiceResponder: VoiceResponder(),
+    graph: graph,
+    teacherLlm: teacherLlm,
   );
 });

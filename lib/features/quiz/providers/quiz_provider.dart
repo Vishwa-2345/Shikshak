@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shikshak_setu/data/models/assessment_question.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
+import 'package:shikshak_setu/agents/assessment/grader.dart';
 
 class QuizState {
   final List<AssessmentQuestion> questions;
@@ -48,7 +49,9 @@ class QuizState {
 }
 
 class QuizNotifier extends StateNotifier<QuizState> {
-  QuizNotifier() : super(const QuizState());
+  final Grader _grader;
+
+  QuizNotifier(this._grader) : super(const QuizState());
 
   void loadQuestions(List<AssessmentQuestion> questions) {
     state = state.copyWith(
@@ -60,12 +63,29 @@ class QuizNotifier extends StateNotifier<QuizState> {
     );
   }
 
-  void submitAnswer(String questionId, String answer, {required bool correct}) {
+  GradingResult submitAnswer(
+    String questionId,
+    String answer, {
+    int? selectedOptionIndex,
+  }) {
+    final question = state.questions.firstWhere(
+      (q) => q.id == questionId,
+      orElse: () => throw StateError('Question $questionId not found'),
+    );
+
+    GradingResult gradeResult;
+    if (selectedOptionIndex != null) {
+      gradeResult = _grader.gradeMcq(question, selectedOptionIndex);
+    } else {
+      gradeResult = _grader.gradeFillBlank(question, answer);
+    }
+
     final answers = Map<String, String>.from(state.studentAnswers)
       ..[questionId] = answer;
     final graded = Map<String, bool>.from(state.gradedResults)
-      ..[questionId] = correct;
+      ..[questionId] = gradeResult.correct;
     state = state.copyWith(studentAnswers: answers, gradedResults: graded);
+    return gradeResult;
   }
 
   void nextQuestion() {
@@ -84,5 +104,5 @@ class QuizNotifier extends StateNotifier<QuizState> {
 }
 
 final quizProvider = StateNotifierProvider<QuizNotifier, QuizState>(
-  (ref) => QuizNotifier(),
+  (ref) => QuizNotifier(Grader()),
 );

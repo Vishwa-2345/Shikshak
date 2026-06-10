@@ -1,3 +1,6 @@
+import 'package:shikshak_setu/core/ai/model_manager.dart' show ModelType;
+import 'package:shikshak_setu/core/ai/tflite_service.dart';
+
 class OcrResult {
   final int detectedOption;
   final double confidence;
@@ -30,10 +33,20 @@ class BubbleDetectedRegion {
 
 class BubbleOcr {
   final double fillThreshold;
+  TfliteService? _tflite;
 
-  const BubbleOcr({this.fillThreshold = 0.4});
+  BubbleOcr({this.fillThreshold = 0.4});
+
+  void attachTflite(TfliteService service) {
+    _tflite = service;
+  }
 
   OcrResult processImage(List<int> imageBytes, {int optionCount = 4}) {
+    final tflite = _tflite;
+    if (tflite != null && tflite.isLoaded(ModelType.bubbleOcr)) {
+      final tfliteResult = _processTflite(imageBytes, tflite);
+      if (tfliteResult != null) return tfliteResult;
+    }
     final regions = _detectBubbles(imageBytes, optionCount);
     if (regions.isEmpty) {
       return const OcrResult(
@@ -58,6 +71,17 @@ class BubbleOcr {
       detectedOption: filled.first.optionIndex,
       confidence: filled.first.fillRatio,
       isBubbleFilled: true,
+    );
+  }
+
+  OcrResult? _processTflite(List<int> imageBytes, TfliteService tflite) {
+    final pixels = imageBytes.map((b) => b / 255.0).toList();
+    final confidence = tflite.runBinaryClassifier(ModelType.bubbleOcr, pixels);
+    if (confidence <= 0.0) return null;
+    return OcrResult(
+      detectedOption: confidence > 0.5 ? 0 : -1,
+      confidence: confidence,
+      isBubbleFilled: confidence > 0.5,
     );
   }
 

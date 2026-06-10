@@ -119,7 +119,6 @@ class ScriptGenerator {
     ScriptFormat format,
     String language,
   ) {
-    final isMr = language == 'mr';
     final isQuick = format == ScriptFormat.quick;
 
     final steps = <TeachingStep>[

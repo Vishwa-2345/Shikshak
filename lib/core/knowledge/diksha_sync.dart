@@ -9,7 +9,7 @@ class DikshaEndpoint {
   const DikshaEndpoint({
     this.baseUrl = 'https://dev.diksha.gov.in/api',
     this.apiKey,
-    this.timeout = Duration(seconds: 10),
+    this.timeout = const Duration(seconds: 10),
   });
 }
 

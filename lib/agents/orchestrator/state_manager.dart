@@ -1,6 +1,5 @@
 import 'package:shikshak_setu/data/models/teacher_action.dart';
 import 'package:shikshak_setu/data/models/adaptive_session.dart';
-import 'package:shikshak_setu/data/models/student_profile.dart';
 import 'package:shikshak_setu/agents/orchestrator/workflow_planner.dart';
 
 enum SessionPhase {

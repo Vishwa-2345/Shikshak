@@ -105,12 +105,12 @@ class ClusterEngine {
     final dim = encoder.embeddingDim;
     var centroids = List.generate(
       k,
-      (_) => List.generate(dim, (__) => _rng.nextDouble() * 2 - 1),
+      (_) => List.generate(dim, (_) => _rng.nextDouble() * 2 - 1),
     );
 
-    Map<String, int> assignments;
+    var assignments = <String, int>{};
     for (var iter = 0; iter < 20; iter++) {
-      assignments = {};
+      assignments = <String, int>{};
       for (final sid in studentIds) {
         final emb = embeddings[sid]!;
         var minDist = double.infinity;
@@ -147,7 +147,7 @@ class ClusterEngine {
 
     final groups = <int, List<String>>{};
     for (final sid in studentIds) {
-      final c = assignments![sid] ?? 0;
+      final c = assignments[sid] ?? 0;
       groups.putIfAbsent(c, () => []).add(sid);
     }
 
